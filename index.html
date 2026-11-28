@@ -494,8 +494,14 @@
     {cat:'asia',p:'HK50',lbl:'HK50.cash',pip:1,q:'USD',b:8,idx:true,cs:{std:1,fp:1},tv:'HSI1! / HK50',
       hint:{en:'⚠ Check Contract Size / quote currency at your broker.',ru:'⚠ Проверь Contract Size и валюту котировки у брокера.',ua:'⚠ Перевір Contract Size і валюту котирування у брокера.'}}
     // ── Crypto ── 1 lot = 1 BTC
-    ,{cat:'crypto',p:'BTCUSD',lbl:'BTCUSD ₿',pip:1,c:1,q:'USD',b:30,unit:'BTC',
+    ,{cat:'crypto',p:'BTCUSD',lbl:'BTCUSD ₿',pip:1,c:1,q:'USD',b:12,unit:'BTC',
       hint:{en:'1 lot = 1 BTC · $1 move = $1 per lot · check spread in the platform',ru:'1 лот = 1 BTC · движение на $1 = $1 на лот · спред сверь в платформе',ua:'1 лот = 1 BTC · рух на $1 = $1 на лот · спред звір у платформі'}}
+    ,{cat:'crypto',p:'ETHUSD',lbl:'ETHUSD Ξ',pip:1,c:1,q:'USD',b:3,unit:'ETH',
+      hint:{en:'1 lot = 1 ETH · $1 move = $1 per lot',ru:'1 лот = 1 ETH · движение на $1 = $1 на лот',ua:'1 лот = 1 ETH · рух на $1 = $1 на лот'}}
+    ,{cat:'crypto',p:'BCHUSD',lbl:'BCHUSD',pip:0.1,c:1,q:'USD',b:5,unit:'BCH',
+      hint:{en:'1 lot = 1 BCH · $1 move = $1 per lot',ru:'1 лот = 1 BCH · движение на $1 = $1 на лот',ua:'1 лот = 1 BCH · рух на $1 = $1 на лот'}}
+    ,{cat:'crypto',p:'LTCUSD',lbl:'LTCUSD Ł',pip:0.01,c:1,q:'USD',b:10,unit:'LTC',
+      hint:{en:'1 lot = 1 LTC · $1 move = $1 per lot',ru:'1 лот = 1 LTC · движение на $1 = $1 на лот',ua:'1 лот = 1 LTC · рух на $1 = $1 на лот'}}
   ]
 
   const CATS=[
@@ -572,15 +578,15 @@
       commSrc:{forex:'ext',cross:'ext',us:'ext',eu:'ext',asia:'ext'},
       lev:{forex:100,cross:100,metal:20,us:25,eu:25,asia:25,energy:10},
       sym:{SP500:'SP500',NAS100:'NAS100',DJ30:'US30',DAX40:'DAX40',FRA40:'FRA40',FTSE100:'UK100',JP225:'JPN225'}},
-    keyfunding:{name:'Key Funding',sp:1.7,ipip:1,platform:'cTrader',
+    keyfunding:{name:'Key Funding',sp:1.7,ipip:1,platform:'GooeyTrade cTrader',
       src:'cTrader (GooeyTrade) → Информация о символе, 24.11.2026',
       // from the cTrader symbol info screens: EURUSD/GBPJPY/EURGBP 100 000, XAUUSD 100 oz, WTI 100 bbl,
       // NAS100 & US30 1 per point, JPN225 100 CFDs (JPY), BTCUSD 1 BTC
-      c:{NAS100:1,DJ30:1,SP500:10,DAX40:1,FTSE100:1,JP225:100,XAUUSD:100,XAGUSD:5000,USOIL:100,UKOIL:100,BTCUSD:1},
-      v:['forex','cross','NAS100','DJ30','SP500','DAX40','FTSE100','JP225','XAUUSD','XAGUSD','USOIL','UKOIL','BTCUSD'],
+      c:{NAS100:1,DJ30:1,SP500:10,DAX40:1,FTSE100:1,JP225:100,XAUUSD:100,XAGUSD:5000,USOIL:100,UKOIL:100,BTCUSD:1,ETHUSD:1,BCHUSD:1,LTCUSD:1},
+      v:['forex','cross','NAS100','DJ30','SP500','DAX40','FTSE100','JP225','XAUUSD','XAGUSD','USOIL','UKOIL','BTCUSD','ETHUSD','BCHUSD','LTCUSD'],
       // support 24.11.2026: $7 per 1 lot round turn = $3.50 open + $3.50 close
-      comm:{forex:7,cross:7,XAUUSD:7,XAGUSD:7,NAS100:0,DJ30:0,SP500:0,DAX40:0,FTSE100:0,JP225:0,USOIL:0,UKOIL:0,BTCUSD:0},
-      commSrc:{forex:'sup',cross:'sup',XAUUSD:'sup',XAGUSD:'side',NAS100:'plat',DJ30:'plat',SP500:'plat',DAX40:'plat',FTSE100:'plat',JP225:'plat',USOIL:'plat',UKOIL:'plat',BTCUSD:'plat'},
+      comm:{forex:7,cross:7,XAUUSD:7,XAGUSD:7,NAS100:0,DJ30:0,SP500:0,DAX40:0,FTSE100:0,JP225:0,USOIL:0,UKOIL:0,BTCUSD:0,ETHUSD:0,BCHUSD:0,LTCUSD:0},
+      commSrc:{forex:'sup',cross:'sup',XAUUSD:'sup',XAGUSD:'side',NAS100:'plat',DJ30:'plat',SP500:'plat',DAX40:'plat',FTSE100:'plat',JP225:'plat',USOIL:'plat',UKOIL:'plat',BTCUSD:'plat',ETHUSD:'plat',BCHUSD:'plat',LTCUSD:'plat'},
       step:{NAS100:0.1,DJ30:0.1,SP500:0.1,DAX40:0.1,FTSE100:0.1,USOIL:0.1,UKOIL:0.1},   // support: min and step 0.1 lot
       lev:{forex:50,cross:50,XAGUSD:5,metal:15,us:15,eu:15,asia:15,energy:5,crypto:5},
       riskCap:{all:2.2,one:1.2},
@@ -589,7 +595,7 @@
             UKOIL:{en:'Key Funding BRENT · 1 lot = 100 barrels · 1 point (0.01) = $1 · min 0.1 lot',ru:'Key Funding BRENT · 1 лот = 100 баррелей · 1 пункт (0.01) = $1 · мин. 0.1 лота',ua:'Key Funding BRENT · 1 лот = 100 барелів · 1 пункт (0.01) = $1 · мін. 0.1 лота'},
             USOIL:{en:'Key Funding WTI · 1 lot = 100 barrels · 1 point (0.01) = $1 · min 0.1 lot',ru:'Key Funding WTI · 1 лот = 100 баррелей · 1 пункт (0.01) = $1 · мин. 0.1 лота',ua:'Key Funding WTI · 1 лот = 100 барелів · 1 пункт (0.01) = $1 · мін. 0.1 лота'},
             XAUUSD:{en:'1 lot = 100 oz · 1 point (0.01) = $1 · $1 move = $100 · max 10 lots',ru:'1 лот = 100 унций · 1 пункт (0.01) = $1 · движение на $1 = $100 · макс. 10 лотов',ua:'1 лот = 100 унцій · 1 пункт (0.01) = $1 · рух на $1 = $100 · макс. 10 лотів'}},
-      sym:{NAS100:'NAS100',DJ30:'US30',SP500:'SPX500',DAX40:'GER40',FTSE100:'UK100',JP225:'JPN225',USOIL:'WTI',UKOIL:'BRENT',BTCUSD:'BTCUSD'}},
+      sym:{NAS100:'NAS100',DJ30:'US30',SP500:'SPX500',DAX40:'GER40',FTSE100:'UK100',JP225:'JPN225',USOIL:'WTI',UKOIL:'BRENT',BTCUSD:'BTCUSD',ETHUSD:'ETHUSD',BCHUSD:'BCHUSD',LTCUSD:'LTCUSD'}},
     alpha:{name:'Alpha Capital',sp:1.2,ipip:1,
       src:'https://help.alphacapitalgroup.uk/en/articles/8786240-tradeable-assets',
       c:{us:1,eu:1,JP225:100,HK50:1,XAUUSD:100,XAGUSD:5000},
@@ -1372,6 +1378,9 @@
     if(i.p==='XAGUSD') return [3,500]
     if(i.p==='XPTUSD') return [300,5000]
     if(i.cat==='energy') return i.p==='NATGAS'?[0.2,50]:[5,400]
+    if(i.p==='ETHUSD') return [100,50000]
+    if(i.p==='BCHUSD') return [20,5000]
+    if(i.p==='LTCUSD') return [5,2000]
     if(i.cat==='crypto') return [1000,1000000]
     if(i.q==='JPY') return [20,500]
     return [0.1,5]
@@ -1835,7 +1844,7 @@
         <div class="buf-line"><span class="buf-l">${d.mt5TP}</span><span class="buf-v">${tV}</span></div>
         <div class="buf-line"><span class="buf-l">${d.mt5RealRisk||'Risk with this volume'}</span><span class="buf-v" style="color:var(--red)">$${Math.round(realRisk).toLocaleString()}${lotLossPct>15?` <span style="color:var(--yellow);font-size:11px">(${realRiskPct.toFixed(0)}% ${d.mt5OfPlanned||'of planned'})</span>`:''}</span></div>
         ${(()=>{const c=commBreakdown(safeLot,parseFloat(eV)||0);return `<div class="buf-line"><span class="buf-l">${commTxt().mt5}</span><span class="buf-v" style="color:var(--red)">${c.unknown?'?':(c.usd>0?'−$'+c.usd.toFixed(2):'$0')} <span style="color:var(--text-dim);font-size:11px">${c.how}</span></span></div>`})()}
-        <div class="buf-line"><span class="buf-l">${d.marginLbl||'Est. Margin'}</span><span class="buf-v" style="color:var(--text-muted)">$${Math.round(lastMargin).toLocaleString()} · 1:${lastLev}</span></div>
+        <div class="buf-line"><span class="buf-l">${d.marginLbl||'Est. Margin'}</span><span class="buf-v" style="color:var(--text-muted)">$${Math.round(lastMarginPerLot>0&&safeLot>0?lastMarginPerLot*safeLot:lastMargin).toLocaleString()} · 1:${lastLev}</span></div>
         <div style="font-size:11px;color:var(--text-dim);margin-top:10px;line-height:1.5">${d.mt5Note}${safeLot<=0?'<br>'+(d.mt5MinLot||''):''}${lotLossPct>15&&safeLot>0?'<br><span style="color:var(--yellow)">'+(d.mt5LotCut||'').replace('{s}',fmtStepLot(getStep()))+'</span>':''}</div>
       `
     }
@@ -1917,7 +1926,7 @@
     el.textContent=T[k]+(T.tail||'')
   }
 
-  let lastMargin=0,lastLev=100
+  let lastMargin=0,lastLev=100,lastMarginPerLot=0
   function calc(){
     const balance=parseFloat(document.getElementById("balance").value)
     const riskPct=parseFloat(document.getElementById("risk").value)
@@ -1992,6 +2001,8 @@
     const notional=shownLot*activeContract*entry*quoteToUSD(entry)
     const margin=lev>0?notional/lev:0
     lastMargin=margin; lastLev=lev
+    lastMarginPerLot=shownLot>0?margin/shownLot:0
+    const _ll=document.getElementById('lbl-lots'); const _pf=(BROKERS[activeBroker]||{}).platform; if(_ll) _ll.textContent=_pf?(lang[currentLang]||lang.en).lots.replace('MT4 / MT5',_pf):(lang[currentLang]||lang.en).lots
 
     renderBuffer(stopPoints,tpPoints,lots,riskMoney,ppUSD)
   }
@@ -2008,7 +2019,7 @@
     document.getElementById("lbl-stop").textContent=d.stop
     document.getElementById("lbl-tp").textContent=d.tp
     document.getElementById("lbl-units").textContent=d.units
-    document.getElementById("lbl-lots").textContent=d.lots
+    document.getElementById("lbl-lots").textContent=(BROKERS[activeBroker]||{}).platform?d.lots.replace("MT4 / MT5",BROKERS[activeBroker].platform):d.lots
     document.getElementById("lbl-riskMoney").textContent=d.riskMoney
     document.getElementById("lbl-profit").textContent=d.profit
     document.getElementById("lbl-rr").textContent=d.rr
