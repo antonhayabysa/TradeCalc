@@ -206,7 +206,7 @@
 
   <div class="results" id="results" style="display:none">
     <div class="card"><div class="lbl" id="lbl-units">Lots</div><div class="val" id="r-units">—</div></div>
-    <div class="card"><div class="lbl" id="lbl-lots">Lots (MT4 / MT5)</div><div class="val" id="r-lots">—</div></div>
+    <div class="card"><div class="lbl" id="lbl-lots">Lots without spread</div><div class="val" id="r-lots">—</div></div>
     <div class="card"><div class="lbl" id="lbl-riskMoney">Risk $</div><div class="val red" id="r-risk">—</div></div>
     <div class="card"><div class="lbl" id="lbl-profit">Profit $</div><div class="val green" id="r-profit">—</div><div id="r-profit-sub" style="font-size:11px;color:var(--text-dim);margin-top:2px"></div></div>
     <div class="card"><div class="lbl" id="lbl-rr">R:R</div><div class="val" id="r-rr">—</div></div>
@@ -216,6 +216,13 @@
   </div>
 
   <div id="risk-warn" style="display:none;border-radius:8px;padding:10px 14px;margin-top:10px;font-size:13px;line-height:1.5"></div>
+
+  <div id="be-row" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--text-muted)">
+    <span id="lbl-be">🔒 Безубыток при прибыли +% счёта</span>
+    <input type="number" id="be-pct" value="1" step="0.1" min="0" style="width:60px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:6px 8px;color:var(--text);font-size:14px;outline:none">
+    <span id="lbl-be-lock">оставить +%</span>
+    <input type="number" id="be-lock" value="0.1" step="0.05" min="0" style="width:60px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:6px 8px;color:var(--text);font-size:14px;outline:none">
+  </div>
 
   <div id="mt5-block" style="display:none;background:var(--bg2);border-radius:8px;padding:14px;margin-top:10px;border:1px solid var(--accent)"></div>
 
@@ -921,7 +928,7 @@
   const lang={
     en:{
       balance:"Account ($)",risk:"Risk (%)",entry:"Entry",stop:"Stop",tp:"Take Profit",
-      units:"Quantity (TradingView)",lots:"Lots (MT4 / MT5)",riskMoney:"Risk $",profit:"Profit $",rr:"R:R",pips:"Pips to Stop",
+      units:"Quantity (TradingView)",lots:"Lots without spread",riskMoney:"Risk $",profit:"Profit $",rr:"R:R",pips:"Pips to Stop",
       note:"* Pip value depends on current price",
       seo1:"TradeCalc is a free trading position size calculator that helps traders calculate position size, risk percentage, stop distance and potential profit before opening a trade.",
       seo2:"Supports Forex majors and crosses, gold, silver, oil, US, EU and Asian indices on TradingView, MT4 and MT5 — plus rules for FTMO, FundingPips, FundedNext, The5ers and E8.",
@@ -979,7 +986,7 @@
       propStatusComplete:"🎯 Target reached!",propStatusCompleteSub:"You've hit the profit target. Request payout.",
       propGrossProfit:"Gross profit",propMyPayout:"Your payout",propFirmCut:"Firm cut",ppSplitLbl:"Profit split (%)",
       bufLbl:"🛡 Spread/Slippage buffer (pt)",bufTitle:"🛡 Real risk & result (spread + slippage)",bufPlanHdr:"WHAT TO EXPECT WITH THIS LOT",bufMaxLoss:"Max loss (with slippage)",bufEffStop:"Effective stop",bufExpProfit:"Expected profit (after spread)",bufRealRR:"Real R:R",bufHint:"Buffer = your broker's spread + slippage (auto per instrument). It widens the stop (risk) and trims the TP (profit) so the numbers match MT5.",bufAuto:"Auto",bufEditable:"editable",bufUnitPt:"pt",bufUnitPip:"pip",bufSpreadShare:"Spread eats (of stop)",
-      mt5Hdr:"📋 Enter in MT5",mt5Vol:"Volume (lot)",mt5Price:"Entry price",mt5SL:"Stop Loss",mt5TP:"Take Profit",mt5Note:"Change only the Volume (= safe lot). Leave price, stop and TP exactly as on your chart — don't touch them.",mt5MinLot:"⚠ Volume rounds down to 0 — reduce the stop distance, raise risk %, or use a bigger account.",
+      mt5Hdr:"📋 Enter in MT5",mt5Vol:"Volume (lot) — use this one",mt5Price:"Entry price",mt5SL:"Stop Loss",mt5TP:"Take Profit",mt5Note:"Change only the Volume (= safe lot). Leave price, stop and TP exactly as on your chart — don't touch them.",mt5MinLot:"⚠ Volume rounds down to 0 — reduce the stop distance, raise risk %, or use a bigger account.",
       tabPay:"💰 Payout",payTitle:"💰 Payout check (consistency rule)",payAccLbl:"Account ($)",payConsLbl:"Consistency (%)",payMinLbl:"Min payout (%)",payDaysLbl:"Profit per day, comma-separated ($)",
       payYes:"✅ You can request a payout",payNo:"⛔ Not yet",
       payTooLow:"Profit too low: {t}. You need ≥{mp}% = {m} to request a payout.",
@@ -996,7 +1003,7 @@
     },
     ru:{
       balance:"Счёт ($)",risk:"Риск (%)",entry:"Вход",stop:"Стоп",tp:"Тейк",
-      units:"Количество (TradingView)",lots:"Лоты (MT4 / MT5)",riskMoney:"Риск $",profit:"Прибыль $",rr:"R:R",pips:"Пипсов до стопа",
+      units:"Количество (TradingView)",lots:"Лоты без учёта спреда",riskMoney:"Риск $",profit:"Прибыль $",rr:"R:R",pips:"Пипсов до стопа",
       note:"* Pip value зависит от текущей цены",
       seo1:"TradeCalc — бесплатный калькулятор размера позиции для трейдинга: лот, риск, стоп, R:R и прибыль до входа в сделку.",
       seo2:"Работает с мажорами и кроссами Forex, золотом, серебром, нефтью, индексами США, ЕС и Азии на TradingView, MT4 и MT5 — плюс правила FTMO, FundingPips, FundedNext, The5ers и E8.",
@@ -1054,7 +1061,7 @@
       propStatusComplete:"🎯 Цель достигнута!",propStatusCompleteSub:"Ты выполнил цель по прибыли. Запроси выплату.",
       propGrossProfit:"Валовая прибыль",propMyPayout:"Твоя выплата",propFirmCut:"Комиссия пропа",ppSplitLbl:"Сплит (%)",
       bufLbl:"🛡 Буфер спреда/слиппеджа (пт)",bufTitle:"🛡 Риск и результат (спред + слиппедж)",bufPlanHdr:"ЧТО ОЖИДАТЬ С ЭТИМ ЛОТОМ",bufMaxLoss:"Макс. убыток (со слиппеджем)",bufEffStop:"Эфф. стоп",bufExpProfit:"Ожид. прибыль (с учётом спреда)",bufRealRR:"Реальный R:R",bufHint:"Буфер = спред + слиппедж твоего брокера (авто под инструмент). Он расширяет стоп (риск) и срезает тейк (прибыль), чтобы цифры сходились с MT5.",bufAuto:"Авто",bufEditable:"можно менять",bufUnitPt:"пт",bufUnitPip:"пип",bufSpreadShare:"Спред съедает (от стопа)",
-      mt5Hdr:"📋 Впиши в MT5",mt5Vol:"Объём (лот)",mt5Price:"Цена открытия",mt5SL:"Стоп Лосс",mt5TP:"Тейк Профит",mt5Note:"Меняешь только Объём (= безопасный лот). Цену, стоп и тейк ставишь точно как на графике — не трогаешь.",mt5MinLot:"⚠ Объём округляется до 0 — сократи стоп, подними риск % или возьми счёт больше.",
+      mt5Hdr:"📋 Впиши в MT5",mt5Vol:"Объём (лот) — ставь этот",mt5Price:"Цена открытия",mt5SL:"Стоп Лосс",mt5TP:"Тейк Профит",mt5Note:"Меняешь только Объём (= безопасный лот). Цену, стоп и тейк ставишь точно как на графике — не трогаешь.",mt5MinLot:"⚠ Объём округляется до 0 — сократи стоп, подними риск % или возьми счёт больше.",
       tabPay:"💰 Выплата",payTitle:"💰 Проверка выплаты (правило консистентности)",payAccLbl:"Аккаунт ($)",payConsLbl:"Консистентность (%)",payMinLbl:"Мин. вывод (%)",payDaysLbl:"Прибыль по дням через запятую ($)",
       payYes:"✅ Можно запросить вывод",payNo:"⛔ Пока нельзя",
       payTooLow:"Мало прибыли: {t}. Для вывода нужно ≥{mp}% = {m}.",
@@ -1071,7 +1078,7 @@
     },
     ua:{
       balance:"Рахунок ($)",risk:"Ризик (%)",entry:"Вхід",stop:"Стоп",tp:"Тейк",
-      units:"Кількість (TradingView)",lots:"Лоти (MT4 / MT5)",riskMoney:"Ризик $",profit:"Прибуток $",rr:"R:R",pips:"Піпсів до стопу",
+      units:"Кількість (TradingView)",lots:"Лоти без урахування спреду",riskMoney:"Ризик $",profit:"Прибуток $",rr:"R:R",pips:"Піпсів до стопу",
       note:"* Pip value залежить від поточної ціни",
       seo1:"TradeCalc — безкоштовний калькулятор розміру позиції для трейдингу: лот, ризик, стоп, R:R і прибуток до входу.",
       seo2:"Працює з мажорами та кросами Forex, золотом, сріблом, нафтою, індексами США, ЄС та Азії на TradingView, MT4 і MT5 — плюс правила FTMO, FundingPips, FundedNext, The5ers та E8.",
@@ -1129,7 +1136,7 @@
       propStatusComplete:"🎯 Ціль досягнута!",propStatusCompleteSub:"Ти виконав ціль з прибутку. Запроси виплату.",
       propGrossProfit:"Валовий прибуток",propMyPayout:"Твоя виплата",propFirmCut:"Комісія пропа",ppSplitLbl:"Спліт (%)",
       bufLbl:"🛡 Буфер спреду/сліпеджу (пт)",bufTitle:"🛡 Ризик і результат (спред + сліпедж)",bufPlanHdr:"ЩО ОЧІКУВАТИ З ЦИМ ЛОТОМ",bufMaxLoss:"Макс. збиток (зі сліпеджем)",bufEffStop:"Еф. стоп",bufExpProfit:"Очік. прибуток (з урахуванням спреду)",bufRealRR:"Реальний R:R",bufHint:"Буфер = спред + сліпедж твого брокера (авто під інструмент). Він розширює стоп (ризик) і зрізає тейк (прибуток), щоб цифри збігались з MT5.",bufAuto:"Авто",bufEditable:"можна змінювати",bufUnitPt:"пт",bufUnitPip:"піп",bufSpreadShare:"Спред з'їдає (від стопу)",
-      mt5Hdr:"📋 Впиши в MT5",mt5Vol:"Об'єм (лот)",mt5Price:"Ціна відкриття",mt5SL:"Стоп Лосс",mt5TP:"Тейк Профіт",mt5Note:"Змінюєш тільки Об'єм (= безпечний лот). Ціну, стоп і тейк ставиш точно як на графіку — не чіпаєш.",mt5MinLot:"⚠ Обсяг округлюється до 0 — скороти стоп, підніми ризик % або візьми рахунок більший.",
+      mt5Hdr:"📋 Впиши в MT5",mt5Vol:"Об'єм (лот) — став цей",mt5Price:"Ціна відкриття",mt5SL:"Стоп Лосс",mt5TP:"Тейк Профіт",mt5Note:"Змінюєш тільки Об'єм (= безпечний лот). Ціну, стоп і тейк ставиш точно як на графіку — не чіпаєш.",mt5MinLot:"⚠ Обсяг округлюється до 0 — скороти стоп, підніми ризик % або візьми рахунок більший.",
       tabPay:"💰 Виплата",payTitle:"💰 Перевірка виплати (правило консистентності)",payAccLbl:"Акаунт ($)",payConsLbl:"Консистентність (%)",payMinLbl:"Мін. виплата (%)",payDaysLbl:"Прибуток по днях через кому ($)",
       payYes:"✅ Можна запросити виплату",payNo:"⛔ Поки не можна",
       payTooLow:"Мало прибутку: {t}. Для виплати потрібно ≥{mp}% = {m}.",
@@ -1844,7 +1851,7 @@
         <div class="buf-line"><span class="buf-l">${d.mt5TP}</span><span class="buf-v">${tV}</span></div>
         <div class="buf-line"><span class="buf-l">${d.mt5RealRisk||'Risk with this volume'}</span><span class="buf-v" style="color:var(--red)">$${Math.round(realRisk).toLocaleString()}${lotLossPct>15?` <span style="color:var(--yellow);font-size:11px">(${realRiskPct.toFixed(0)}% ${d.mt5OfPlanned||'of planned'})</span>`:''}</span></div>
         ${(()=>{const c=commBreakdown(safeLot,parseFloat(eV)||0);return `<div class="buf-line"><span class="buf-l">${commTxt().mt5}</span><span class="buf-v" style="color:var(--red)">${c.unknown?'?':(c.usd>0?'−$'+c.usd.toFixed(2):'$0')} <span style="color:var(--text-dim);font-size:11px">${c.how}</span></span></div>`})()}
-        <div class="buf-line"><span class="buf-l">${d.marginLbl||'Est. Margin'}</span><span class="buf-v" style="color:var(--text-muted)">$${Math.round(lastMarginPerLot>0&&safeLot>0?lastMarginPerLot*safeLot:lastMargin).toLocaleString()} · 1:${lastLev}</span></div>
+        ${beHtml(safeLot,ppUSD,tpPoints)}
         <div style="font-size:11px;color:var(--text-dim);margin-top:10px;line-height:1.5">${d.mt5Note}${safeLot<=0?'<br>'+(d.mt5MinLot||''):''}${lotLossPct>15&&safeLot>0?'<br><span style="color:var(--yellow)">'+(d.mt5LotCut||'').replace('{s}',fmtStepLot(getStep()))+'</span>':''}</div>
       `
     }
@@ -1926,6 +1933,45 @@
     el.textContent=T[k]+(T.tail||'')
   }
 
+
+  /* breakeven: trigger (pips of profit for +X% of balance) and shift (pips that cover commission) */
+  function beHtml(lot,ppUSD,tpPoints){
+    const T={ru:{hdr:'Безубыток',when:'Когда прибыль',lvl:'цена дойдёт до',trig:'Триггер (пипсы)',shift:'Сдвиг (пипсы)',slTo:'Стоп переносишь на',chk:'Проверка: в cTrader у стопа должно быть ≈',pips:'пипсов',far:'⚠ Тейк ближе — безубыток не успеет сработать',noComm:'комиссии нет → 0',comm:'покрывает комиссию',net:'чистыми',lockLbl:'оставить +%',lockBig:'⚠ «оставить +%» больше триггера — уменьши его'},
+      ua:{hdr:'Беззбиток',when:'Коли прибуток',lvl:'ціна дійде до',trig:'Тригер (піпси)',shift:'Зсув (піпси)',slTo:'Стоп переносиш на',chk:'Перевірка: в cTrader у стопа має бути ≈',pips:'піпсів',far:'⚠ Тейк ближче — беззбиток не встигне спрацювати',noComm:'комісії немає → 0',comm:'покриває комісію',net:'чистими',lockLbl:'залишити +%',lockBig:'⚠ «залишити +%» більше тригера — зменш його'},
+      en:{hdr:'Breakeven',when:'When profit is',lvl:'price reaches',trig:'Trigger (pips)',shift:'Shift (pips)',slTo:'Move stop to',chk:'Check: cTrader should show the stop ≈',pips:'pips',far:'⚠ TP is closer — breakeven will not trigger',noComm:'no commission → 0',comm:'covers commission',net:'net',lockLbl:'keep +%',lockBig:'⚠ «keep +%» is above the trigger — lower it'}}[currentLang]
+    const lb=document.getElementById('lbl-be'); if(lb) lb.textContent={ru:'🔒 Безубыток при прибыли +% счёта',ua:'🔒 Беззбиток при прибутку +% рахунку',en:'🔒 Breakeven at profit +% of account'}[currentLang]
+    const pct=parseFloat(document.getElementById('be-pct').value); lsSet('tc_be_pct',document.getElementById('be-pct').value)
+    const lockPct=Math.max(parseFloat(document.getElementById('be-lock').value)||0,0); lsSet('tc_be_lock',document.getElementById('be-lock').value)
+    const ll=document.getElementById('lbl-be-lock'); if(ll) ll.textContent=T.lockLbl
+    const bal=parseFloat(document.getElementById('balance').value)
+    const i=instr(activePair)
+    if(!(pct>0)||!(bal>0)||!(lot>0)||!(ppUSD>0)||!i) return ''
+    const eS=document.getElementById('entry').value, e=parseFloat(eS), st=parseFloat(document.getElementById('stop').value)
+    const dir=st>e?-1:1, pip=i.pip
+    const pipDec=Math.max(0,Math.round(-Math.log10(pip)))
+    const dec=Math.max((eS.split('.')[1]||'').length,pipDec)
+    const money=bal*pct/100
+    const trig=Math.ceil(money/(lot*ppUSD))
+    const comm=getComm()
+    const lockMoney=bal*lockPct/100
+    const shift=(comm>0||lockMoney>0)?Math.ceil((lot*comm+lockMoney)/(lot*ppUSD)):0
+    const shiftNet=shift*lot*ppUSD-lot*comm
+    const trigNet=trig*lot*ppUSD
+    const sgn=v=>(v>=0?'+$':'−$')+Math.abs(v).toFixed(2)
+    const shiftNote=`(${sgn(shiftNet)} ${T.net} · ${shiftNet>=0?'+':'−'}${(Math.abs(shiftNet)/bal*100).toFixed(2)}%${comm>0?' · '+T.comm:''})`
+    const trigPrice=(e+dir*trig*pip).toFixed(dec)
+    const slPrice=(e+dir*shift*pip).toFixed(dec)
+    const ct=!!(BROKERS[activeBroker]||{}).platform
+    const stopPips=Math.abs(e-st)/pip
+    return `<div style="border-top:1px solid var(--border);margin:8px 0 6px;padding-top:8px;font-weight:600">🔒 ${T.hdr}</div>
+      <div class="buf-line"><span class="buf-l">${T.when} +$${money.toFixed(0)} (+${pct}%)</span><span class="buf-v">${T.lvl} ${trigPrice}</span></div>
+      ${ct?`<div class="buf-line"><span class="buf-l">${T.trig}</span><span class="buf-v"><strong style="color:var(--accent)">${trig}</strong> <span style="color:var(--text-dim);font-size:11px">(+$${trigNet.toFixed(2)} · +${(trigNet/bal*100).toFixed(2)}%)</span></span></div>
+      <div class="buf-line"><span class="buf-l">${T.shift}</span><span class="buf-v"><strong style="color:var(--accent)">${shift}</strong> <span style="color:var(--text-dim);font-size:11px">${shiftNote}</span></span></div>
+      <div style="font-size:11px;color:var(--text-dim);margin-bottom:4px">${T.chk} ${Math.round(stopPips*10)/10} ${T.pips}</div>`
+      :`<div class="buf-line"><span class="buf-l">${T.slTo}</span><span class="buf-v"><strong style="color:var(--accent)">${slPrice}</strong> <span style="color:var(--text-dim);font-size:11px">${shiftNote}</span></span></div>`}
+      ${trig>=tpPoints?`<div style="font-size:11px;color:var(--yellow)">${T.far}</div>`:''}
+      ${shift>=trig?`<div style="font-size:11px;color:var(--yellow)">${T.lockBig}</div>`:''}`
+  }
   let lastMargin=0,lastLev=100,lastMarginPerLot=0
   function calc(){
     const balance=parseFloat(document.getElementById("balance").value)
@@ -2002,7 +2048,7 @@
     const margin=lev>0?notional/lev:0
     lastMargin=margin; lastLev=lev
     lastMarginPerLot=shownLot>0?margin/shownLot:0
-    const _ll=document.getElementById('lbl-lots'); const _pf=(BROKERS[activeBroker]||{}).platform; if(_ll) _ll.textContent=_pf?(lang[currentLang]||lang.en).lots.replace('MT4 / MT5',_pf):(lang[currentLang]||lang.en).lots
+    const _ll=document.getElementById('lbl-lots'); const _pf=(BROKERS[activeBroker]||{}).platform; if(_ll) _ll.textContent=(lang[currentLang]||lang.en).lots
 
     renderBuffer(stopPoints,tpPoints,lots,riskMoney,ppUSD)
   }
@@ -2019,7 +2065,7 @@
     document.getElementById("lbl-stop").textContent=d.stop
     document.getElementById("lbl-tp").textContent=d.tp
     document.getElementById("lbl-units").textContent=d.units
-    document.getElementById("lbl-lots").textContent=(BROKERS[activeBroker]||{}).platform?d.lots.replace("MT4 / MT5",BROKERS[activeBroker].platform):d.lots
+    document.getElementById("lbl-lots").textContent=d.lots
     document.getElementById("lbl-riskMoney").textContent=d.riskMoney
     document.getElementById("lbl-profit").textContent=d.profit
     document.getElementById("lbl-rr").textContent=d.rr
@@ -2105,7 +2151,9 @@
     calc()
   }
 
-  ;["balance","risk","entry","stop","tp","buffer"].forEach(id=>{
+  ;(()=>{const v=lsGet('tc_be_pct'); if(v!==null&&v!=='') document.getElementById('be-pct').value=v
+    const w=lsGet('tc_be_lock'); if(w!==null&&w!=='') document.getElementById('be-lock').value=w})()
+  ;["balance","risk","entry","stop","tp","buffer","be-pct","be-lock"].forEach(id=>{
     document.getElementById(id).addEventListener("input",calc)
   })
   document.getElementById("buffer").addEventListener("input",saveBuffer)
