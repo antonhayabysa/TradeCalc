@@ -602,6 +602,7 @@
             UKOIL:{en:'Key Funding BRENT · 1 lot = 100 barrels · 1 point (0.01) = $1 · min 0.1 lot',ru:'Key Funding BRENT · 1 лот = 100 баррелей · 1 пункт (0.01) = $1 · мин. 0.1 лота',ua:'Key Funding BRENT · 1 лот = 100 барелів · 1 пункт (0.01) = $1 · мін. 0.1 лота'},
             USOIL:{en:'Key Funding WTI · 1 lot = 100 barrels · 1 point (0.01) = $1 · min 0.1 lot',ru:'Key Funding WTI · 1 лот = 100 баррелей · 1 пункт (0.01) = $1 · мин. 0.1 лота',ua:'Key Funding WTI · 1 лот = 100 барелів · 1 пункт (0.01) = $1 · мін. 0.1 лота'},
             XAUUSD:{en:'1 lot = 100 oz · 1 point (0.01) = $1 · $1 move = $100 · max 10 lots',ru:'1 лот = 100 унций · 1 пункт (0.01) = $1 · движение на $1 = $100 · макс. 10 лотов',ua:'1 лот = 100 унцій · 1 пункт (0.01) = $1 · рух на $1 = $100 · макс. 10 лотів'}},
+      dig:{USOIL:2,UKOIL:2},   // знаков после запятой в цене (cTrader не принимает больше)
       sym:{NAS100:'NAS100',DJ30:'US30',SP500:'SPX500',DAX40:'GER40',FTSE100:'UK100',JP225:'JPN225',USOIL:'WTI',UKOIL:'BRENT',BTCUSD:'BTCUSD',ETHUSD:'ETHUSD',BCHUSD:'BCHUSD',LTCUSD:'LTCUSD'}},
     alpha:{name:'Alpha Capital',sp:1.2,ipip:1,
       src:'https://help.alphacapitalgroup.uk/en/articles/8786240-tradeable-assets',
@@ -928,7 +929,7 @@
   const lang={
     en:{
       balance:"Account ($)",risk:"Risk (%)",entry:"Entry",stop:"Stop",tp:"Take Profit",
-      units:"Quantity (TradingView)",lots:"Lots without spread",riskMoney:"Risk $",profit:"Profit $",rr:"R:R",pips:"Pips to Stop",
+      units:"Units for TradingView only (not lots)",lots:"Lots without spread (not for the order)",riskMoney:"Risk $",profit:"Profit $",rr:"R:R",pips:"Pips to Stop",
       note:"* Pip value depends on current price",
       seo1:"TradeCalc is a free trading position size calculator that helps traders calculate position size, risk percentage, stop distance and potential profit before opening a trade.",
       seo2:"Supports Forex majors and crosses, gold, silver, oil, US, EU and Asian indices on TradingView, MT4 and MT5 — plus rules for FTMO, FundingPips, FundedNext, The5ers and E8.",
@@ -1003,7 +1004,7 @@
     },
     ru:{
       balance:"Счёт ($)",risk:"Риск (%)",entry:"Вход",stop:"Стоп",tp:"Тейк",
-      units:"Количество (TradingView)",lots:"Лоты без учёта спреда",riskMoney:"Риск $",profit:"Прибыль $",rr:"R:R",pips:"Пипсов до стопа",
+      units:"Только для TradingView (не лоты)",lots:"Лоты без спреда (не для ордера)",riskMoney:"Риск $",profit:"Прибыль $",rr:"R:R",pips:"Пипсов до стопа",
       note:"* Pip value зависит от текущей цены",
       seo1:"TradeCalc — бесплатный калькулятор размера позиции для трейдинга: лот, риск, стоп, R:R и прибыль до входа в сделку.",
       seo2:"Работает с мажорами и кроссами Forex, золотом, серебром, нефтью, индексами США, ЕС и Азии на TradingView, MT4 и MT5 — плюс правила FTMO, FundingPips, FundedNext, The5ers и E8.",
@@ -1078,7 +1079,7 @@
     },
     ua:{
       balance:"Рахунок ($)",risk:"Ризик (%)",entry:"Вхід",stop:"Стоп",tp:"Тейк",
-      units:"Кількість (TradingView)",lots:"Лоти без урахування спреду",riskMoney:"Ризик $",profit:"Прибуток $",rr:"R:R",pips:"Піпсів до стопу",
+      units:"Тільки для TradingView (не лоти)",lots:"Лоти без спреду (не для ордера)",riskMoney:"Ризик $",profit:"Прибуток $",rr:"R:R",pips:"Піпсів до стопу",
       note:"* Pip value залежить від поточної ціни",
       seo1:"TradeCalc — безкоштовний калькулятор розміру позиції для трейдингу: лот, ризик, стоп, R:R і прибуток до входу.",
       seo2:"Працює з мажорами та кросами Forex, золотом, сріблом, нафтою, індексами США, ЄС та Азії на TradingView, MT4 і MT5 — плюс правила FTMO, FundingPips, FundedNext, The5ers та E8.",
@@ -1839,9 +1840,14 @@
     const shCol=spreadShare<10?'var(--green)':spreadShare<25?'var(--yellow)':'var(--red)'
 
     if(mt5){
-      const eV=document.getElementById('entry').value
-      const sV=document.getElementById('stop').value
-      const tV=document.getElementById('tp').value
+      // цены — с тем числом знаков, которое принимает платформа брокера
+      const digB=((BROKERS[activeBroker]||{}).dig||{})[activePair]
+      const rnd=v=>{ if(digB===undefined) return v; const x=parseFloat(v); if(isNaN(x)) return v
+        const parts=String(v).split('.'); return (parts[1]&&parts[1].length>digB)?x.toFixed(digB):v }
+      const eV0=document.getElementById('entry').value, sV0=document.getElementById('stop').value, tV0=document.getElementById('tp').value
+      const eV=rnd(eV0), sV=rnd(sV0), tV=rnd(tV0)
+      const rounded=(eV!==eV0||sV!==sV0||tV!==tV0)
+      const roundNote=rounded?`<div style="font-size:11px;color:var(--yellow);margin:2px 0 4px">${({ru:'⚠ Цены округлены до '+digB+' знаков после запятой — больше платформа не принимает',ua:'⚠ Ціни округлені до '+digB+' знаків після коми — більше платформа не приймає',en:'⚠ Prices rounded to '+digB+' decimals — the platform accepts no more'})[currentLang]}</div>`:''
       mt5.style.display='block'
       mt5.innerHTML=`
         <div style="font-weight:600;margin-bottom:10px">${(BROKERS[activeBroker]||{}).platform?d.mt5Hdr.replace('MT5',BROKERS[activeBroker].platform):d.mt5Hdr}</div>
@@ -1849,6 +1855,7 @@
         <div class="buf-line"><span class="buf-l">${d.mt5Price}</span><span class="buf-v">${eV}</span></div>
         <div class="buf-line"><span class="buf-l">${d.mt5SL}</span><span class="buf-v">${sV}</span></div>
         <div class="buf-line"><span class="buf-l">${d.mt5TP}</span><span class="buf-v">${tV}</span></div>
+        ${roundNote}
         <div class="buf-line"><span class="buf-l">${d.mt5RealRisk||'Risk with this volume'}</span><span class="buf-v" style="color:var(--red)">$${Math.round(realRisk).toLocaleString()}${lotLossPct>15?` <span style="color:var(--yellow);font-size:11px">(${realRiskPct.toFixed(0)}% ${d.mt5OfPlanned||'of planned'})</span>`:''}</span></div>
         ${(()=>{const c=commBreakdown(safeLot,parseFloat(eV)||0);return `<div class="buf-line"><span class="buf-l">${commTxt().mt5}</span><span class="buf-v" style="color:var(--red)">${c.unknown?'?':(c.usd>0?'−$'+c.usd.toFixed(2):'$0')} <span style="color:var(--text-dim);font-size:11px">${c.how}</span></span></div>`})()}
         ${beHtml(safeLot,ppUSD,tpPoints)}
@@ -1949,7 +1956,8 @@
     const eS=document.getElementById('entry').value, e=parseFloat(eS), st=parseFloat(document.getElementById('stop').value)
     const dir=st>e?-1:1, pip=i.pip
     const pipDec=Math.max(0,Math.round(-Math.log10(pip)))
-    const dec=Math.max((eS.split('.')[1]||'').length,pipDec)
+    const digBE=((BROKERS[activeBroker]||{}).dig||{})[activePair]
+    const dec=digBE!==undefined?digBE:Math.max((eS.split('.')[1]||'').length,pipDec)
     const money=bal*pct/100
     const trig=Math.ceil(money/(lot*ppUSD))
     const comm=getComm()
