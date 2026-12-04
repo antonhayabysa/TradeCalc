@@ -929,7 +929,7 @@
   const lang={
     en:{
       balance:"Account ($)",risk:"Risk (%)",entry:"Entry",stop:"Stop",tp:"Take Profit",
-      units:"Units for TradingView only (not lots)",lots:"Lots without spread (not for the order)",riskMoney:"Risk $",profit:"Profit $",rr:"R:R",pips:"Pips to Stop",
+      units:"For TradingView only (not for the order)",lots:"Lots without spread (not for the order)",riskMoney:"Risk $",profit:"Profit $",rr:"R:R",pips:"Pips to Stop",
       note:"* Pip value depends on current price",
       seo1:"TradeCalc is a free trading position size calculator that helps traders calculate position size, risk percentage, stop distance and potential profit before opening a trade.",
       seo2:"Supports Forex majors and crosses, gold, silver, oil, US, EU and Asian indices on TradingView, MT4 and MT5 — plus rules for FTMO, FundingPips, FundedNext, The5ers and E8.",
@@ -1004,7 +1004,7 @@
     },
     ru:{
       balance:"Счёт ($)",risk:"Риск (%)",entry:"Вход",stop:"Стоп",tp:"Тейк",
-      units:"Только для TradingView (не лоты)",lots:"Лоты без спреда (не для ордера)",riskMoney:"Риск $",profit:"Прибыль $",rr:"R:R",pips:"Пипсов до стопа",
+      units:"Только для TradingView (не для ордера)",lots:"Лоты без спреда (не для ордера)",riskMoney:"Риск $",profit:"Прибыль $",rr:"R:R",pips:"Пипсов до стопа",
       note:"* Pip value зависит от текущей цены",
       seo1:"TradeCalc — бесплатный калькулятор размера позиции для трейдинга: лот, риск, стоп, R:R и прибыль до входа в сделку.",
       seo2:"Работает с мажорами и кроссами Forex, золотом, серебром, нефтью, индексами США, ЕС и Азии на TradingView, MT4 и MT5 — плюс правила FTMO, FundingPips, FundedNext, The5ers и E8.",
@@ -1079,7 +1079,7 @@
     },
     ua:{
       balance:"Рахунок ($)",risk:"Ризик (%)",entry:"Вхід",stop:"Стоп",tp:"Тейк",
-      units:"Тільки для TradingView (не лоти)",lots:"Лоти без спреду (не для ордера)",riskMoney:"Ризик $",profit:"Прибуток $",rr:"R:R",pips:"Піпсів до стопу",
+      units:"Тільки для TradingView (не для ордера)",lots:"Лоти без спреду (не для ордера)",riskMoney:"Ризик $",profit:"Прибуток $",rr:"R:R",pips:"Піпсів до стопу",
       note:"* Pip value залежить від поточної ціни",
       seo1:"TradeCalc — безкоштовний калькулятор розміру позиції для трейдингу: лот, ризик, стоп, R:R і прибуток до входу.",
       seo2:"Працює з мажорами та кросами Forex, золотом, сріблом, нафтою, індексами США, ЄС та Азії на TradingView, MT4 і MT5 — плюс правила FTMO, FundingPips, FundedNext, The5ers та E8.",
@@ -1858,7 +1858,7 @@
       mt5.style.display='block'
       mt5.innerHTML=`
         <div style="font-weight:600;margin-bottom:10px">${(BROKERS[activeBroker]||{}).platform?d.mt5Hdr.replace('MT5',BROKERS[activeBroker].platform):d.mt5Hdr}</div>
-        <div class="buf-line"><span class="buf-l">${d.mt5Vol}</span><span class="buf-v"><strong style="color:var(--accent)">${safeLot>0?fmtStepLot(safeLot):'—'}</strong></span></div>
+        <div class="buf-line"><span class="buf-l">${d.mt5Vol}</span><span class="buf-v"><strong style="color:var(--accent)">${safeLot>0?((BROKERS[activeBroker]||{}).platform?String(parseFloat(fmtStepLot(safeLot))):fmtStepLot(safeLot)):'—'}</strong></span></div>
         ${lotUp?`<div style="font-size:11px;color:var(--yellow);margin:-2px 0 4px">${({ru:'↑ Округлено вверх (шаг лота '+fmtStepLot(getStep())+'): риск $'+realRisk.toFixed(0)+' ('+(realRisk/parseFloat(document.getElementById('balance').value)*100).toFixed(2)+'%) — вниз было бы только $'+(roundLot(safeLotExact)*(effStop*ppUSD+comm)).toFixed(0),ua:'↑ Округлено вгору (крок лота '+fmtStepLot(getStep())+'): ризик $'+realRisk.toFixed(0)+' ('+(realRisk/parseFloat(document.getElementById('balance').value)*100).toFixed(2)+'%) — вниз було б лише $'+(roundLot(safeLotExact)*(effStop*ppUSD+comm)).toFixed(0),en:'↑ Rounded up (lot step '+fmtStepLot(getStep())+'): risk $'+realRisk.toFixed(0)+' ('+(realRisk/parseFloat(document.getElementById('balance').value)*100).toFixed(2)+'%) — rounding down would give only $'+(roundLot(safeLotExact)*(effStop*ppUSD+comm)).toFixed(0)})[currentLang]}</div>`:''}
         <div class="buf-line"><span class="buf-l">${d.mt5Price}</span><span class="buf-v">${eV}</span></div>
         <div class="buf-line"><span class="buf-l">${d.mt5SL}</span><span class="buf-v">${sV}</span></div>
