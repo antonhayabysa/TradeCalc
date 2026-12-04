@@ -2038,7 +2038,9 @@
     const lots=riskMoney/(stopPoints*ppUSD)
     const profit=lots*tpPoints*ppUSD
 
-    const tradable=roundLot(lots)
+    let tradable=roundLot(lots)
+    { const st=getStep(); const up=+(Math.round((tradable+st)/st)*st).toFixed(4)   // то же правило, что в блоке ордера
+      if(lots>0 && tradable<lots*0.9 && up*stopPoints*ppUSD<=riskMoney*1.05) tradable=up }
     if(activeType==='index'){
       document.getElementById("r-units").textContent=fmtLot(lots)+' lots'
     } else {
