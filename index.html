@@ -602,7 +602,7 @@
             UKOIL:{en:'Key Funding BRENT · 1 lot = 100 barrels · 1 point (0.01) = $1 · min 0.1 lot',ru:'Key Funding BRENT · 1 лот = 100 баррелей · 1 пункт (0.01) = $1 · мин. 0.1 лота',ua:'Key Funding BRENT · 1 лот = 100 барелів · 1 пункт (0.01) = $1 · мін. 0.1 лота'},
             USOIL:{en:'Key Funding WTI · 1 lot = 100 barrels · 1 point (0.01) = $1 · min 0.1 lot',ru:'Key Funding WTI · 1 лот = 100 баррелей · 1 пункт (0.01) = $1 · мин. 0.1 лота',ua:'Key Funding WTI · 1 лот = 100 барелів · 1 пункт (0.01) = $1 · мін. 0.1 лота'},
             XAUUSD:{en:'1 lot = 100 oz · 1 point (0.01) = $1 · $1 move = $100 · max 10 lots',ru:'1 лот = 100 унций · 1 пункт (0.01) = $1 · движение на $1 = $100 · макс. 10 лотов',ua:'1 лот = 100 унцій · 1 пункт (0.01) = $1 · рух на $1 = $100 · макс. 10 лотів'}},
-      dig:{USOIL:2,UKOIL:2},   // знаков после запятой в цене (cTrader не принимает больше)
+      dig:{USOIL:2,UKOIL:2,NAS100:1},   // знаков после запятой в цене (cTrader не принимает больше)
       sym:{NAS100:'NAS100',DJ30:'US30',SP500:'SPX500',DAX40:'GER40',FTSE100:'UK100',JP225:'JPN225',USOIL:'WTI',UKOIL:'BRENT',BTCUSD:'BTCUSD',ETHUSD:'ETHUSD',BCHUSD:'BCHUSD',LTCUSD:'LTCUSD'}},
     alpha:{name:'Alpha Capital',sp:1.2,ipip:1,
       src:'https://help.alphacapitalgroup.uk/en/articles/8786240-tradeable-assets',
@@ -1444,6 +1444,7 @@
     const i=instr(p); if(!i) return
     activePair=p
     activeCat=i.cat
+    setTimeout(()=>{ if(typeof roundPriceInputs==='function') roundPriceInputs() },0)
     activeQuote=i.q
     activeType=i.idx?'index':'forex'
     activePip=activePipFor(i)
@@ -1695,6 +1696,7 @@
 
   function selectBroker(b){
     activeBroker=b
+    setTimeout(()=>{ if(typeof roundPriceInputs==='function') roundPriceInputs() },0)
     renderBrokers(); renderPairs()
     const i=instr(activePair)
     if(i){
@@ -2165,6 +2167,26 @@
     document.getElementById(id).addEventListener("input",calc)
   })
   document.getElementById("buffer").addEventListener("input",saveBuffer)
+
+  // авто-округление цен до точности платформы брокера (Key Funding: WTI/Brent 2 знака, NAS100 1 знак)
+  // срабатывает после вставки, при выходе из поля и при смене инструмента/брокера — не мешает печатать
+  function roundPriceInputs(){
+    const dig=((BROKERS[activeBroker]||{}).dig||{})[activePair]
+    if(dig===undefined) return
+    let changed=false
+    ;["entry","stop","tp"].forEach(id=>{
+      const el=document.getElementById(id); const v=el.value.replace(',','.')
+      const parts=v.split('.')
+      if(parts[1]&&parts[1].length>dig&&!isNaN(parseFloat(v))){ el.value=parseFloat(v).toFixed(dig); changed=true }
+    })
+    if(changed) calc()
+  }
+  ;["entry","stop","tp"].forEach(id=>{
+    const el=document.getElementById(id)
+    el.addEventListener("paste",()=>setTimeout(roundPriceInputs,0))
+    el.addEventListener("change",roundPriceInputs)
+    el.addEventListener("blur",roundPriceInputs)
+  })
 
   // init
   selectFirm('ftmo')
