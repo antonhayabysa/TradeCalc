@@ -1832,7 +1832,12 @@
     const effTp=Math.max(tpPoints-buf,0)
     const comm=getComm()
     const safeLotExact=riskMoney/(effStop*ppUSD+comm)  // commission is part of the loss
-    const safeLot=roundLot(safeLotExact)              // what MT5 will actually accept
+    let safeLot=roundLot(safeLotExact)                // what MT5 will actually accept
+    // крупный шаг лота срезал больше 10% риска, а следующий шаг превышает план не больше чем на 5% → берём его
+    let lotUp=false
+    { const st=getStep(); const up=+(Math.round((safeLot+st)/st)*st).toFixed(4)
+      const upRisk=up*(effStop*ppUSD+comm)
+      if(safeLotExact>0 && safeLot<safeLotExact*0.9 && upRisk<=riskMoney*1.05){ safeLot=up; lotUp=true } }
     const expProfit=safeLot*(effTp*ppUSD-comm)        // and is paid out of the profit too
     const realRisk=safeLot*(effStop*ppUSD+comm)
     const lotLossPct=safeLotExact>0?(1-safeLot/safeLotExact)*100:0
@@ -1854,6 +1859,7 @@
       mt5.innerHTML=`
         <div style="font-weight:600;margin-bottom:10px">${(BROKERS[activeBroker]||{}).platform?d.mt5Hdr.replace('MT5',BROKERS[activeBroker].platform):d.mt5Hdr}</div>
         <div class="buf-line"><span class="buf-l">${d.mt5Vol}</span><span class="buf-v"><strong style="color:var(--accent)">${safeLot>0?fmtStepLot(safeLot):'—'}</strong></span></div>
+        ${lotUp?`<div style="font-size:11px;color:var(--yellow);margin:-2px 0 4px">${({ru:'↑ Округлено вверх (шаг лота '+fmtStepLot(getStep())+'): риск $'+realRisk.toFixed(0)+' ('+(realRisk/parseFloat(document.getElementById('balance').value)*100).toFixed(2)+'%) — вниз было бы только $'+(roundLot(safeLotExact)*(effStop*ppUSD+comm)).toFixed(0),ua:'↑ Округлено вгору (крок лота '+fmtStepLot(getStep())+'): ризик $'+realRisk.toFixed(0)+' ('+(realRisk/parseFloat(document.getElementById('balance').value)*100).toFixed(2)+'%) — вниз було б лише $'+(roundLot(safeLotExact)*(effStop*ppUSD+comm)).toFixed(0),en:'↑ Rounded up (lot step '+fmtStepLot(getStep())+'): risk $'+realRisk.toFixed(0)+' ('+(realRisk/parseFloat(document.getElementById('balance').value)*100).toFixed(2)+'%) — rounding down would give only $'+(roundLot(safeLotExact)*(effStop*ppUSD+comm)).toFixed(0)})[currentLang]}</div>`:''}
         <div class="buf-line"><span class="buf-l">${d.mt5Price}</span><span class="buf-v">${eV}</span></div>
         <div class="buf-line"><span class="buf-l">${d.mt5SL}</span><span class="buf-v">${sV}</span></div>
         <div class="buf-line"><span class="buf-l">${d.mt5TP}</span><span class="buf-v">${tV}</span></div>
