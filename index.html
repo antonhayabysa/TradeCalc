@@ -603,7 +603,7 @@
             UKOIL:{en:'Key Funding BRENT · 1 lot = 100 barrels · 1 point (0.01) = $1 · min 0.1 lot',ru:'Key Funding BRENT · 1 лот = 100 баррелей · 1 пункт (0.01) = $1 · мин. 0.1 лота',ua:'Key Funding BRENT · 1 лот = 100 барелів · 1 пункт (0.01) = $1 · мін. 0.1 лота'},
             USOIL:{en:'Key Funding WTI · 1 lot = 100 barrels · 1 point (0.01) = $1 · min 0.1 lot',ru:'Key Funding WTI · 1 лот = 100 баррелей · 1 пункт (0.01) = $1 · мин. 0.1 лота',ua:'Key Funding WTI · 1 лот = 100 барелів · 1 пункт (0.01) = $1 · мін. 0.1 лота'},
             XAUUSD:{en:'1 lot = 100 oz · 1 point (0.01) = $1 · $1 move = $100 · max 10 lots',ru:'1 лот = 100 унций · 1 пункт (0.01) = $1 · движение на $1 = $100 · макс. 10 лотов',ua:'1 лот = 100 унцій · 1 пункт (0.01) = $1 · рух на $1 = $100 · макс. 10 лотів'}},
-      dig:{USOIL:2,UKOIL:2,NAS100:1,SP500:1,DJ30:1,DAX40:1,FTSE100:1,JP225:1},   // знаков после запятой в цене (cTrader не принимает больше)
+      digAll:true, dig:{USOIL:2,UKOIL:2,NAS100:1,SP500:1,DJ30:1,DAX40:1,FTSE100:1,JP225:1,BTCUSD:1},   // знаков после запятой в цене (cTrader не принимает больше)
       sym:{NAS100:'NAS100',DJ30:'US30',SP500:'SPX500',DAX40:'GER40',FTSE100:'UK100',JP225:'JPN225',USOIL:'WTI',UKOIL:'BRENT',BTCUSD:'BTCUSD',ETHUSD:'ETHUSD',BCHUSD:'BCHUSD',LTCUSD:'LTCUSD'}},
     alpha:{name:'Alpha Capital',sp:1.2,ipip:1,
       src:'https://help.alphacapitalgroup.uk/en/articles/8786240-tradeable-assets',
@@ -1852,7 +1852,7 @@
 
     if(mt5){
       // цены — с тем числом знаков, которое принимает платформа брокера
-      const digB=((BROKERS[activeBroker]||{}).dig||{})[activePair]
+      const digB=priceDigits()
       const rnd=v=>{ if(digB===undefined) return v; const x=parseFloat(v); if(isNaN(x)) return v
         const parts=String(v).split('.'); return (parts[1]&&parts[1].length>digB)?x.toFixed(digB):v }
       const eV0=document.getElementById('entry').value, sV0=document.getElementById('stop').value, tV0=document.getElementById('tp').value
@@ -1926,6 +1926,20 @@
   }
 
 
+
+  /* сколько знаков после запятой принимает платформа брокера (Key Funding cTrader — для ВСЕХ инструментов).
+     Округлить до меньшего числа знаков безопасно; больше — платформа подсвечивает красным. */
+  function priceDigits(){
+    const br=BROKERS[activeBroker]||{}
+    const d=(br.dig||{})[activePair]
+    if(d!==undefined) return d
+    if(!br.digAll) return undefined
+    const i=instr(activePair); if(!i) return undefined
+    if(i.cat==='forex'||i.cat==='cross') return i.q==='JPY'?3:5
+    if(i.cat==='us'||i.cat==='eu'||i.cat==='asia') return 1
+    if(i.cat==='crypto') return 2
+    return Math.max(0,Math.round(-Math.log10(i.pip)))   // металлы, энергия: по размеру пункта (XAU 2, XAG 3, нефть 2, газ 3)
+  }
   /* лот 0: показать, какой риск будет на минимальном лоте и пустят ли его правила пропа */
   function minLotHint(lossPerLot){
     const st=getStep(), bal=parseFloat(document.getElementById('balance').value)
@@ -1984,7 +1998,7 @@
     const eS=document.getElementById('entry').value, e=parseFloat(eS), st=parseFloat(document.getElementById('stop').value)
     const dir=st>e?-1:1, pip=i.pip
     const pipDec=Math.max(0,Math.round(-Math.log10(pip)))
-    const digBE=((BROKERS[activeBroker]||{}).dig||{})[activePair]
+    const digBE=priceDigits()
     const dec=digBE!==undefined?digBE:Math.max((eS.split('.')[1]||'').length,pipDec)
     const money=bal*pct/100
     const trig=Math.ceil(money/(lot*ppUSD))
@@ -2206,7 +2220,7 @@
   // авто-округление цен до точности платформы брокера (Key Funding: WTI/Brent 2 знака, NAS100 1 знак)
   // срабатывает после вставки, при выходе из поля и при смене инструмента/брокера — не мешает печатать
   function roundPriceInputs(){
-    const dig=((BROKERS[activeBroker]||{}).dig||{})[activePair]
+    const dig=priceDigits()
     if(dig===undefined) return
     let changed=false
     ;["entry","stop","tp"].forEach(id=>{
