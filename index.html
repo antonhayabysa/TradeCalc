@@ -429,6 +429,7 @@
   function toggleTheme(){
     const l=document.body.classList.toggle('light')
     document.getElementById('theme-btn').textContent=l?'🌙':'☀︎'
+    try{localStorage.setItem('tc_theme',l?'light':'dark')}catch(e){}
   }
 
   function switchTab(id){
@@ -602,7 +603,7 @@
             UKOIL:{en:'Key Funding BRENT · 1 lot = 100 barrels · 1 point (0.01) = $1 · min 0.1 lot',ru:'Key Funding BRENT · 1 лот = 100 баррелей · 1 пункт (0.01) = $1 · мин. 0.1 лота',ua:'Key Funding BRENT · 1 лот = 100 барелів · 1 пункт (0.01) = $1 · мін. 0.1 лота'},
             USOIL:{en:'Key Funding WTI · 1 lot = 100 barrels · 1 point (0.01) = $1 · min 0.1 lot',ru:'Key Funding WTI · 1 лот = 100 баррелей · 1 пункт (0.01) = $1 · мин. 0.1 лота',ua:'Key Funding WTI · 1 лот = 100 барелів · 1 пункт (0.01) = $1 · мін. 0.1 лота'},
             XAUUSD:{en:'1 lot = 100 oz · 1 point (0.01) = $1 · $1 move = $100 · max 10 lots',ru:'1 лот = 100 унций · 1 пункт (0.01) = $1 · движение на $1 = $100 · макс. 10 лотов',ua:'1 лот = 100 унцій · 1 пункт (0.01) = $1 · рух на $1 = $100 · макс. 10 лотів'}},
-      dig:{USOIL:2,UKOIL:2,NAS100:1},   // знаков после запятой в цене (cTrader не принимает больше)
+      dig:{USOIL:2,UKOIL:2,NAS100:1,SP500:1,DJ30:1,DAX40:1,FTSE100:1,JP225:1},   // знаков после запятой в цене (cTrader не принимает больше)
       sym:{NAS100:'NAS100',DJ30:'US30',SP500:'SPX500',DAX40:'GER40',FTSE100:'UK100',JP225:'JPN225',USOIL:'WTI',UKOIL:'BRENT',BTCUSD:'BTCUSD',ETHUSD:'ETHUSD',BCHUSD:'BCHUSD',LTCUSD:'LTCUSD'}},
     alpha:{name:'Alpha Capital',sp:1.2,ipip:1,
       src:'https://help.alphacapitalgroup.uk/en/articles/8786240-tradeable-assets',
@@ -735,6 +736,7 @@
 
   function selectFirm(f){
     activeFirm=f
+    try{localStorage.setItem('tc_firm',f)}catch(e){}
     isCustom=(f==='custom')
     activeProgram=Object.keys(propFirms[f].programs)[0]
     renderFirmBtns()
@@ -1444,6 +1446,7 @@
     const i=instr(p); if(!i) return
     activePair=p
     activeCat=i.cat
+    try{localStorage.setItem('tc_pair',p)}catch(e){}
     setTimeout(()=>{ if(typeof roundPriceInputs==='function') roundPriceInputs() },0)
     activeQuote=i.q
     activeType=i.idx?'index':'forex'
@@ -1696,6 +1699,7 @@
 
   function selectBroker(b){
     activeBroker=b
+    try{localStorage.setItem('tc_broker',b)}catch(e){}
     setTimeout(()=>{ if(typeof roundPriceInputs==='function') roundPriceInputs() },0)
     renderBrokers(); renderPairs()
     const i=instr(activePair)
@@ -1867,7 +1871,7 @@
         <div class="buf-line"><span class="buf-l">${d.mt5RealRisk||'Risk with this volume'}</span><span class="buf-v" style="color:var(--red)">$${Math.round(realRisk).toLocaleString()}${lotLossPct>15?` <span style="color:var(--yellow);font-size:11px">(${realRiskPct.toFixed(0)}% ${d.mt5OfPlanned||'of planned'})</span>`:''}</span></div>
         ${(()=>{const c=commBreakdown(safeLot,parseFloat(eV)||0);return `<div class="buf-line"><span class="buf-l">${commTxt().mt5}</span><span class="buf-v" style="color:var(--red)">${c.unknown?'?':(c.usd>0?'−$'+c.usd.toFixed(2):'$0')} <span style="color:var(--text-dim);font-size:11px">${c.how}</span></span></div>`})()}
         ${beHtml(safeLot,ppUSD,tpPoints)}
-        <div style="font-size:11px;color:var(--text-dim);margin-top:10px;line-height:1.5">${d.mt5Note}${safeLot<=0?'<br>'+(d.mt5MinLot||''):''}${lotLossPct>15&&safeLot>0?'<br><span style="color:var(--yellow)">'+(d.mt5LotCut||'').replace('{s}',fmtStepLot(getStep()))+'</span>':''}</div>
+        <div style="font-size:11px;color:var(--text-dim);margin-top:10px;line-height:1.5">${d.mt5Note}${safeLot<=0?'<br>'+(d.mt5MinLot||'')+minLotHint(effStop*ppUSD+comm):''}${lotLossPct>15&&safeLot>0?'<br><span style="color:var(--yellow)">'+(d.mt5LotCut||'').replace('{s}',fmtStepLot(getStep()))+'</span>':''}</div>
       `
     }
 
@@ -1921,6 +1925,22 @@
     document.getElementById('r-commrisk-sub').textContent=T.ofRisk+(riskMoney>0?' ($'+Math.round(riskMoney)+')':'')
   }
 
+
+  /* лот 0: показать, какой риск будет на минимальном лоте и пустят ли его правила пропа */
+  function minLotHint(lossPerLot){
+    const st=getStep(), bal=parseFloat(document.getElementById('balance').value)
+    if(!(st>0)||!(bal>0)||!(lossPerLot>0)) return ''
+    const r=st*lossPerLot, pct=r/bal*100, cap=(BROKERS[activeBroker]||{}).riskCap
+    const L=currentLang, lot=String(parseFloat(st.toFixed(4)))
+    let t=({ru:`Минимальный лот ${lot} → риск $${r.toFixed(0)} (${pct.toFixed(2)}%).`,ua:`Мінімальний лот ${lot} → ризик $${r.toFixed(0)} (${pct.toFixed(2)}%).`,en:`Minimum lot ${lot} → risk $${r.toFixed(0)} (${pct.toFixed(2)}%).`})[L]
+    if(cap){
+      const ch=pct<=cap.all, fu=pct<=cap.one
+      t+=' '+({ru:`Челлендж (≤${cap.all}%): ${ch?'✓ можно':'✗ нельзя'} · фанд (≤${cap.one}%): ${fu?'✓ можно':'✗ нельзя'}.`,
+               ua:`Челендж (≤${cap.all}%): ${ch?'✓ можна':'✗ не можна'} · фанд (≤${cap.one}%): ${fu?'✓ можна':'✗ не можна'}.`,
+               en:`Challenge (≤${cap.all}%): ${ch?'✓ allowed':'✗ not allowed'} · funded (≤${cap.one}%): ${fu?'✓ allowed':'✗ not allowed'}.`})[L]
+    }
+    return '<br><span style="color:var(--yellow)">'+t+'</span>'
+  }
   /* firm-level risk caps (Key Funding: 2.2% all open trades, 1.2% per trade on funded) */
   function renderRiskCap(riskPct){
     const el=document.getElementById('risk-warn'); if(!el) return
@@ -2074,6 +2094,7 @@
   /* SET LANG */
   function setLang(l){
     currentLang=l
+    try{localStorage.setItem('tc_lang',l)}catch(e){}
     const d=lang[l]
     document.querySelectorAll('[id^="lang-"]').forEach(b=>b.classList.remove('active'))
     document.getElementById('lang-'+l).classList.add('active')
@@ -2174,6 +2195,12 @@
   ;["balance","risk","entry","stop","tp","buffer","be-pct","be-lock"].forEach(id=>{
     document.getElementById(id).addEventListener("input",calc)
   })
+  // запоминаем счёт, риск и цены сделки — после перезагрузки браузера или ноутбука всё на месте
+  ;["balance","risk","entry","stop","tp"].forEach(id=>{
+    const el=document.getElementById(id)
+    const save=()=>{ try{localStorage.setItem('tc_f_'+id,el.value)}catch(e){} }
+    el.addEventListener("input",save); el.addEventListener("change",save); el.addEventListener("blur",save)
+  })
   document.getElementById("buffer").addEventListener("input",saveBuffer)
 
   // авто-округление цен до точности платформы брокера (Key Funding: WTI/Brent 2 знака, NAS100 1 знак)
@@ -2196,11 +2223,18 @@
     el.addEventListener("blur",roundPriceInputs)
   })
 
-  // init
-  selectFirm('ftmo')
-  selectBroker('ftmo')
-  selectPair('EURUSD')
-  setLang("en")
+  // init — восстанавливаем то, что было в прошлый раз (этот браузер)
+  ;(()=>{
+    const g=k=>{try{return localStorage.getItem(k)}catch(e){return null}}
+    const firm=g('tc_firm'), br=g('tc_broker'), pr=g('tc_pair'), lg=g('tc_lang'), th=g('tc_theme')
+    try{ selectFirm(firm&&propFirms[firm]?firm:'ftmo') }catch(e){ selectFirm('ftmo') }
+    selectBroker(br&&BROKERS[br]?br:'ftmo')
+    selectPair(pr&&instr(pr)?pr:'EURUSD')
+    if(th==='light'&&!document.body.classList.contains('light')) toggleTheme()
+    ;["balance","risk","entry","stop","tp"].forEach(id=>{ const v=g('tc_f_'+id); if(v!==null&&v!=='') document.getElementById(id).value=v })
+    setLang(lg&&lang[lg]?lg:"en")
+    setTimeout(()=>{ if(typeof roundPriceInputs==='function') roundPriceInputs(); calc() },0)
+  })()
 </script>
 </body>
 </html>
